@@ -75,8 +75,11 @@ const Transactions = () => {
 
   const handleSubmit = async () => {
     if (!currentUser || !formData.amount || !formData.category || !formData.description) {
+      console.warn('Missing required fields or user not authenticated');
       return;
     }
+
+    console.log('Attempting to save transaction:', { currentUser: currentUser.uid, formData });
 
     const transactionData = {
       ...formData,
@@ -88,17 +91,31 @@ const Transactions = () => {
     try {
       if (editingTransaction) {
         // Update existing transaction
+        console.log('Updating transaction:', editingTransaction.id);
         const transactionRef = ref(database, `transactions/${currentUser.uid}/${editingTransaction.id}`);
         await update(transactionRef, transactionData);
+        console.log('✅ Transaction updated successfully');
       } else {
         // Add new transaction
+        console.log('Adding new transaction to path:', `transactions/${currentUser.uid}`);
         const transactionsRef = ref(database, `transactions/${currentUser.uid}`);
-        await push(transactionsRef, transactionData);
+        const result = await push(transactionsRef, transactionData);
+        console.log('✅ Transaction added successfully with ID:', result.key);
       }
 
       handleCloseDialog();
     } catch (error) {
-      console.error('Error saving transaction:', error);
+      console.error('❌ Error saving transaction:', error);
+      
+      // More detailed error logging
+      if (error instanceof Error) {
+        console.error('Error message:', error.message);
+        console.error('Error code:', (error as unknown as { code?: string }).code);
+        console.error('Error details:', (error as unknown as { details?: unknown }).details);
+      }
+      
+      // Show user-friendly error (you might want to add a state for this)
+      alert(`Failed to save transaction: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   };
 

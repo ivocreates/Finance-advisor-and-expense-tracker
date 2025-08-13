@@ -26,7 +26,7 @@ import {
 import { ref, push, onValue, remove, update } from 'firebase/database';
 import { database } from '../config/firebase';
 import { useAuth } from '../hooks/useAuth';
-import { formatCurrency } from '../utils/currency';
+import { formatCurrency, getCurrencySymbol } from '../utils/currency';
 import type { Goal } from '../types';
 
 const Goals = () => {
@@ -38,7 +38,7 @@ const Goals = () => {
   const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
   const [contributionAmount, setContributionAmount] = useState('');
 
-  const currency = userProfile?.settings?.currency || 'USD';
+  const currency = userProfile?.currency || userProfile?.settings?.currency || 'INR';
 
   const [formData, setFormData] = useState({
     title: '',
@@ -379,7 +379,7 @@ const Goals = () => {
               onChange={(e) => setFormData({ ...formData, targetAmount: e.target.value })}
               fullWidth
               InputProps={{
-                startAdornment: <Typography>$</Typography>
+                startAdornment: <Typography>{getCurrencySymbol(currency)}</Typography>
               }}
             />
 
@@ -428,7 +428,7 @@ const Goals = () => {
               onChange={(e) => setContributionAmount(e.target.value)}
               fullWidth
               InputProps={{
-                startAdornment: <Typography>$</Typography>
+                startAdornment: <Typography>{getCurrencySymbol(currency)}</Typography>
               }}
               sx={{ mt: 2 }}
             />

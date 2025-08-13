@@ -25,11 +25,53 @@ import {
 import { ref, push, onValue } from 'firebase/database';
 import { database } from '../config/firebase';
 import { useAuth } from '../hooks/useAuth';
-import { formatCurrency } from '../utils/currency';
+import { formatCurrency, getCurrencySymbol } from '../utils/currency';
 import type { Transaction, Goal, AIAdvice } from '../types';
 
-const AI_API_KEY = 'AIzaSyCC94G16oXxUFtkuKjRN3bixszxCIQCtj4';
-const AI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent';
+const AI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || 'AIzaSyCC94G16oXxUFtkuKjRN3bixszxCIQCtj4';
+
+// Try multiple model endpoints as Google has been updating their API
+const AI_ENDPOINTS = [
+  'https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent',
+  'https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent',
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent'
+];
+
+const callGeminiAPI = async (requestBody: { contents: Array<{ parts: Array<{ text: string }> }> }): Promise<{ candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> }> => {
+  let lastError = null;
+  
+  for (const endpoint of AI_ENDPOINTS) {
+    try {
+      console.log(`Trying endpoint: ${endpoint}`);
+      
+      const response = await fetch(`${endpoint}?key=${AI_API_KEY}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      console.log(`Response status for ${endpoint}:`, response.status);
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log(`Success with endpoint: ${endpoint}`);
+        return data;
+      } else {
+        const errorText = await response.text();
+        console.warn(`Failed with ${endpoint}: ${response.status} - ${errorText}`);
+        lastError = new Error(`${response.status} - ${errorText}`);
+      }
+    } catch (error) {
+      console.warn(`Error with ${endpoint}:`, error);
+      lastError = error;
+    }
+  }
+  
+  throw lastError || new Error('All endpoints failed');
+};
 
 const AIAdvisor = () => {
   const { currentUser, userProfile } = useAuth();
@@ -40,7 +82,7 @@ const AIAdvisor = () => {
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState('');
 
-  const currency = userProfile?.settings?.currency || 'USD';
+  const currency = userProfile?.currency || userProfile?.settings?.currency || 'INR';
 
   useEffect(() => {
     if (!currentUser) return;
@@ -126,6 +168,33 @@ const AIAdvisor = () => {
     };
   };
 
+  const testAIConnection = async () => {
+    try {
+      setLoading(true);
+      setResponse('Testing AI connection...');
+      console.log('Testing AI connection...');
+      
+      const testRequestBody = {
+        contents: [{
+          parts: [{
+            text: 'Hello, please respond with "AI connection successful"'
+          }]
+        }]
+      };
+
+      const data = await callGeminiAPI(testRequestBody);
+      console.log('Test Response Data:', data);
+      const testResponse = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response received';
+      setResponse(`Connection test successful: ${testResponse}`);
+      
+    } catch (error) {
+      console.error('Test connection error:', error);
+      setResponse(`Connection test error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const askAI = async (userQuestion: string) => {
     if (!userQuestion.trim()) return;
 
@@ -138,12 +207,12 @@ const AIAdvisor = () => {
       const prompt = `You are a financial advisor AI. Based on the following financial data, provide helpful advice:
 
 Current Financial Situation:
-- Monthly Income: $${financialSummary.monthlyIncome}
-- Monthly Expenses: $${financialSummary.monthlyExpenses}
-- Monthly Balance: $${financialSummary.monthlyBalance}
+- Monthly Income: ${formatCurrency(financialSummary.monthlyIncome, currency)}
+- Monthly Expenses: ${formatCurrency(financialSummary.monthlyExpenses, currency)}
+- Monthly Balance: ${formatCurrency(financialSummary.monthlyBalance, currency)}
 - Active Goals: ${financialSummary.activeGoals}
-- Total Goal Amount: $${financialSummary.totalGoalAmount}
-- Total Saved: $${financialSummary.totalSaved}
+- Total Goal Amount: ${formatCurrency(financialSummary.totalGoalAmount, currency)}
+- Total Saved: ${formatCurrency(financialSummary.totalSaved, currency)}
 - Savings Progress: ${financialSummary.savingsProgress.toFixed(1)}%
 
 Spending by Category: ${JSON.stringify(financialSummary.categorySpending, null, 2)}
@@ -160,19 +229,10 @@ Please provide specific, actionable financial advice based on this data. Keep th
         }]
       };
 
-      const response = await fetch(`${AI_API_URL}?key=${AI_API_KEY}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody)
-      });
+      console.log('Making AI API request...');
+      console.log('Request body:', JSON.stringify(requestBody, null, 2));
 
-      if (!response.ok) {
-        throw new Error('Failed to get AI response');
-      }
-
-      const data = await response.json();
+      const data = await callGeminiAPI(requestBody);
       const aiResponse = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sorry, I could not generate advice at the moment.';
       
       setResponse(aiResponse);
@@ -192,7 +252,15 @@ Please provide specific, actionable financial advice based on this data. Keep th
 
     } catch (error) {
       console.error('Error getting AI advice:', error);
-      setResponse('Sorry, I encountered an error while generating advice. Please try again later.');
+      
+      // More detailed error logging
+      if (error instanceof Error) {
+        console.error('Error message:', error.message);
+        setResponse(`Sorry, I encountered an error while generating advice: ${error.message}. Please try again later.`);
+      } else {
+        console.error('Unknown error:', error);
+        setResponse('Sorry, I encountered an unknown error while generating advice. Please try again later.');
+      }
     } finally {
       setLoading(false);
     }
@@ -249,6 +317,15 @@ Please provide specific, actionable financial advice based on this data. Keep th
             Get Quick Advice
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+            <Button
+              variant="outlined"
+              startIcon={<Psychology />}
+              onClick={testAIConnection}
+              disabled={loading}
+              color="secondary"
+            >
+              Test AI Connection
+            </Button>
             <Button
               variant="outlined"
               startIcon={<AttachMoney />}

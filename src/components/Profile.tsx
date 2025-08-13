@@ -49,7 +49,7 @@ const Profile = () => {
         displayName: userProfile.displayName || '',
         bio: userProfile.bio || '',
         monthlyIncome: userProfile.monthlyIncome?.toString() || '',
-        currency: userProfile.settings?.currency || 'INR',
+        currency: userProfile.currency || userProfile.settings?.currency || 'INR',
         notifications: userProfile.settings?.notifications ?? true,
         theme: userProfile.settings?.theme || 'light'
       });
@@ -90,7 +90,7 @@ const Profile = () => {
         displayName: userProfile.displayName || '',
         bio: userProfile.bio || '',
         monthlyIncome: userProfile.monthlyIncome?.toString() || '',
-        currency: userProfile.settings?.currency || 'INR',
+        currency: userProfile.currency || userProfile.settings?.currency || 'INR',
         notifications: userProfile.settings?.notifications ?? true,
         theme: userProfile.settings?.theme || 'light'
       });

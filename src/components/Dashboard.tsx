@@ -35,7 +35,7 @@ const Dashboard = () => {
   const [totalExpenses, setTotalExpenses] = useState(0);
   const [monthlyBudget] = useState(50000); // Default budget in rupees
 
-  const currency = userProfile?.settings?.currency || 'INR';
+  const currency = userProfile?.currency || userProfile?.settings?.currency || 'INR';
 
   useEffect(() => {
     if (!currentUser) return;
@@ -182,7 +182,7 @@ const Dashboard = () => {
               <Box sx={{ mt: 2 }}>
                 <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
                   <Typography variant="body2">
-                    ${totalExpenses.toFixed(2)} / ${monthlyBudget.toFixed(2)}
+                    {formatCurrency(totalExpenses, currency)} / {formatCurrency(monthlyBudget, currency)}
                   </Typography>
                   <Chip
                     label={`${budgetUsed.toFixed(1)}%`}

@@ -6,13 +6,13 @@ import { getAnalytics } from "firebase/analytics";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyCIqKMoyDePHgRDHQJg9srYXGXxqsIMrOQ",
-  authDomain: "finance-c50f9.firebaseapp.com",
-  databaseURL: "https://finance-c50f9-default-rtdb.firebaseio.com",
-  projectId: "finance-c50f9",
-  storageBucket: "finance-c50f9.firebasestorage.app",
-  messagingSenderId: "297295064679",
-  appId: "1:297295064679:web:193e089a51578e93eceec2"
+  apiKey: "AIzaSyBKy-mVkRDhyVZJ-xmemuTHDrDtCiEsZ-M",
+  authDomain: "college-project-f4675.firebaseapp.com",
+  databaseURL: "https://college-project-f4675-default-rtdb.firebaseio.com",
+  projectId: "college-project-f4675",
+  storageBucket: "college-project-f4675.firebasestorage.app",
+  messagingSenderId: "29580201387",
+  appId: "1:29580201387:web:8554db047d71186f2d56ee"
 };
 
 // Initialize Firebase

@@ -38,7 +38,7 @@ const Analytics = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [timeRange, setTimeRange] = useState('3months');
 
-  const currency = userProfile?.settings?.currency || 'USD';
+  const currency = userProfile?.currency || userProfile?.settings?.currency || 'INR';
 
   // Custom tooltip formatter for charts
   const currencyTooltipFormatter = (value: number) => formatCurrency(value, currency);

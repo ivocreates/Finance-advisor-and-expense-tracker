@@ -43,6 +43,7 @@ export interface UserProfile {
   displayName: string;
   bio?: string;
   monthlyIncome: number;
+  currency?: string;
   createdAt: string;
   settings: {
     currency: string;

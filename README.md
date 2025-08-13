@@ -7,28 +7,261 @@ Currently, two official plugins are available:
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
 - [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-# 💰 Finance Advisor & Expense Tracker
+# Finance Advisor & Expense Tracker
 
-A modern, responsive web application for personal finance management with AI-powered insights, built with React, TypeScript, Firebase, and Material-UI. Features include expense tracking, goal setting, real-time analytics, AI financial advice, and PWA support for mobile installation.
+A comprehensive web application for managing personal finances, tracking expenses, setting financial goals, and receiving AI-powered financial advice.
 
 ## 🚀 Features
 
-### Core Features
-- **💳 Expense & Income Tracking**: Add, edit, and categorize transactions with smart filtering
-- **🎯 Financial Goals**: Set savings goals with progress tracking and timeline management
-- **📊 Real-time Analytics**: Interactive charts and insights using Recharts
-- **🤖 AI Financial Advisor**: Personalized financial advice powered by Google Gemini AI
-- **👤 User Profiles**: Complete profile management with bio, monthly income, and preferences
-- **⚙️ Settings & Preferences**: Theme switching, currency selection, and app management
+- **Real-time Dashboard** - Overview of income, expenses, and financial health
+- **Expense Tracking** - Add, edit, and categorize transactions
+- **Financial Goals** - Set and track progress towards financial objectives
+- **Analytics & Reports** - Visual charts and spending analysis
+- **AI Financial Advisor** - Get personalized financial advice using Google Gemini
+- **Multi-currency Support** - Support for INR, USD, EUR, GBP
+- **Authentication** - Secure Google/Email authentication
+- **Progressive Web App** - Mobile-friendly and installable
+- **Dark/Light Theme** - Customizable user interface
+- **Data Persistence** - Firebase Realtime Database storage
 
-### Technical Features
-- **🔐 Firebase Authentication**: Google OAuth and email/password authentication
-- **💾 Real-time Database**: Firebase Realtime Database for instant data synchronization
-- **🎨 Modern UI/UX**: Material-UI components with custom theming
-- **🌙 Dark/Light Theme**: Auto-switching based on system preference or manual selection
-- **📱 Mobile Responsive**: Optimized for desktop, tablet, and mobile devices
-- **📲 PWA Support**: Installable as native app with offline capabilities
-- **💱 Multi-currency**: Support for multiple currencies with formatting (₹ Rupees default)
+## 🛠️ Tech Stack
+
+- **Frontend**: React 18 + TypeScript + Vite
+- **UI Framework**: Material-UI (MUI)
+- **Backend**: Firebase (Authentication, Realtime Database, Analytics)
+- **Charts**: Recharts
+- **AI Integration**: Google Gemini API
+- **PWA**: Service Worker + Web App Manifest
+
+## 📁 Project Structure
+
+```
+src/
+├── components/           # React components
+│   ├── Dashboard.tsx    # Main dashboard with overview
+│   ├── Transactions.tsx # Transaction management
+│   ├── Goals.tsx        # Financial goals
+│   ├── Analytics.tsx    # Charts and analytics
+│   ├── AIAdvisor.tsx    # AI-powered advice
+│   ├── Profile.tsx      # User profile management
+│   ├── Settings.tsx     # App settings
+│   └── Login.tsx        # Authentication
+├── contexts/            # React contexts
+│   ├── AuthContext.tsx  # Authentication state
+│   └── ThemeContext.tsx # Theme management
+├── hooks/               # Custom React hooks
+│   └── useAuth.tsx      # Authentication hook
+├── config/              # Configuration files
+│   └── firebase.ts      # Firebase configuration
+├── utils/               # Utility functions
+│   └── currency.ts      # Currency formatting
+├── types/               # TypeScript type definitions
+│   └── index.ts         # Type definitions
+└── App.tsx              # Main application component
+```
+
+## 🏗️ Setup Instructions
+
+### Prerequisites
+- Node.js (v18 or higher)
+- npm or yarn
+- Firebase account
+- Google Gemini API key
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/yourusername/finance-advisor-and-expense-tracker.git
+cd finance-advisor-and-expense-tracker
+```
+
+### 2. Install Dependencies
+```bash
+npm install
+```
+
+### 3. Firebase Setup
+
+#### Create Firebase Project
+1. Go to [Firebase Console](https://console.firebase.google.com/)
+2. Create a new project
+3. Enable Authentication (Google provider)
+4. Enable Realtime Database
+
+#### Configure Database Rules
+**⚠️ IMPORTANT**: Update your Firebase Realtime Database rules to allow authenticated users to read/write their own data:
+
+1. Go to Realtime Database → Rules
+2. Replace with the rules from `firebase-database-rules.json`
+3. Click Publish
+
+#### Get Firebase Configuration
+1. Go to Project Settings → General
+2. Add a web app if you haven't already
+3. Copy the Firebase configuration
+
+### 4. Environment Setup
+Create a `.env.local` file in the root directory:
+```env
+VITE_GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+Update `src/config/firebase.ts` with your Firebase configuration.
+
+### 5. Development Server
+```bash
+# Start development server
+npm run dev
+
+# Build for production
+npm run build
+
+# Preview production build
+npm run preview
+```
+
+## 🔧 Scripts
+
+### Windows Batch Scripts (Recommended)
+- `setup.bat` - **Automated setup** with dependency installation
+- `start.bat` - **Start development server** with mobile access
+- `build.bat` - **Production build** with optimization
+- `mobile-test.bat` - **Mobile testing helper** with network setup
+
+### NPM Scripts
+- `npm run dev` - Start development server
+- `npm run dev:mobile` - Start with mobile network access
+- `npm run build` - Build for production
+- `npm run build:mobile` - Build optimized for mobile deployment
+- `npm run preview` - Preview production build
+- `npm run preview:mobile` - Preview with mobile network access
+
+## 💰 Currency Support
+
+The app supports multiple currencies with proper formatting:
+- **INR (₹)** - Indian Rupee (default)
+- **USD ($)** - US Dollar
+- **EUR (€)** - Euro
+- **GBP (£)** - British Pound
+
+Currency can be changed in Profile settings and applies to all financial data display.
+
+## 🐛 Troubleshooting
+
+### Data Not Saving Issue
+If transactions, goals, or profile updates aren't saving:
+
+1. **Check Firebase Rules**: Ensure database rules allow authenticated access
+2. **Verify Authentication**: Make sure you're logged in with Google
+3. **Check Console**: Open browser dev tools (F12) for error messages
+4. **Test Connection**: Navigate to `/debug` to test Firebase connection
+
+### Common Issues
+
+#### Authentication Problems
+- Verify Google OAuth is enabled in Firebase Auth
+- Check if your domain is in authorized domains
+- Clear browser cache and cookies
+
+#### Currency Display Issues
+- Currency should default to INR (₹)
+- Check Profile settings to change currency
+- Restart the app after currency changes
+
+#### PWA Installation
+- Use HTTPS for proper PWA functionality
+- Check browser PWA support
+- Ensure manifest.json is accessible
+
+## 🔐 Security
+
+- User data is isolated by UID in Firebase
+- Database rules prevent unauthorized access
+- All API calls require authentication
+- Sensitive data is never stored in localStorage
+
+## 📱 Mobile Support
+
+### Complete Mobile Experience
+- **Responsive Design**: Optimized for all screen sizes (320px to 4K)
+- **Touch-Friendly Interface**: 44px+ touch targets, swipe gestures
+- **Progressive Web App (PWA)**: Installable on mobile devices
+- **Offline Functionality**: Works without internet connection
+- **Native App Feel**: Full-screen mode, splash screen, app icons
+
+### Mobile Testing
+1. **Quick Start**: Run `mobile-test.bat` for guided mobile setup
+2. **Network Access**: Development server automatically enables mobile access
+3. **Cross-Device Testing**: Test on phones, tablets, different orientations
+4. **PWA Installation**: "Add to Home Screen" for app-like experience
+
+### Mobile-Specific Features
+- **Auto-zoom Prevention**: 16px+ font sizes prevent unwanted zooming
+- **Touch Optimization**: Larger buttons and touch areas on mobile
+- **Gesture Support**: Swipe navigation where appropriate
+- **Mobile Keyboard**: Optimized input types (number, email, tel)
+- **Viewport Optimization**: Perfect scaling on all devices
+
+### Performance on Mobile
+- **Fast Loading**: Optimized bundles for mobile networks
+- **Efficient Caching**: Service worker for offline capabilities
+- **Image Optimization**: Responsive images for different screen densities
+- **Network-Aware**: Adapts to slow connections
+
+See [MOBILE_TESTING.md](MOBILE_TESTING.md) for detailed mobile testing guide.
+
+## 🤖 AI Integration
+
+Uses Google Gemini API for financial advice:
+- Analyzes spending patterns
+- Provides personalized recommendations
+- Considers financial goals and income
+- Category-wise spending insights
+
+## 🎨 Theming
+
+- Light/Dark/Auto themes available
+- Material-UI component theming
+- Mobile-responsive breakpoints
+- Customizable color schemes
+
+## 📊 Analytics
+
+Firebase Analytics integration provides:
+- User engagement metrics
+- Feature usage statistics
+- Performance monitoring
+- Crash reporting
+
+## 🔄 Data Backup
+
+All data is stored in Firebase Realtime Database:
+- Real-time synchronization
+- Automatic backups
+- Cross-device access
+- Data export capabilities
+
+## � License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
+
+## 🆘 Support
+
+If you encounter issues:
+1. Check the troubleshooting section
+2. Review Firebase setup instructions
+3. Check browser console for errors
+4. Ensure all environment variables are set
+5. Verify Firebase project configuration
+
+For additional help, please open an issue on GitHub.
 
 ## 🏗️ Project Structure
 

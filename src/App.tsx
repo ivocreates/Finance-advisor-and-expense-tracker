@@ -40,6 +40,7 @@ import Analytics from './components/Analytics';
 import AIAdvisor from './components/AIAdvisor';
 import Profile from './components/Profile';
 import Settings from './components/Settings';
+import FirebaseDebug from './components/FirebaseDebug';
 import './App.css';
 
 const drawerWidth = 280;
@@ -232,6 +233,7 @@ function AppContent() {
           <Route path="/ai-advisor" element={<AIAdvisor />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/debug" element={<FirebaseDebug />} />
         </Routes>
       </Box>
     </Box>
